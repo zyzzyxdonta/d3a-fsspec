@@ -2,7 +2,8 @@ from urllib.parse import urlparse
 
 import requests
 
-METALINK_MIME_TYPE = "application/metalink4+xml"
+from d3a_fsspec.metalink import METALINK_MIME_TYPE
+
 CONTENT_NEGOTIATION_HEADERS = {"Accept": METALINK_MIME_TYPE}
 
 

@@ -1,15 +1,11 @@
 import hashlib
 import os
 import tempfile
-import xml.etree.ElementTree as ET
-from urllib.parse import urlparse
 
 import requests
 from fsspec import AbstractFileSystem
 
-from d3a_fsspec import client
-
-METALINK_NAMESPACE = "urn:ietf:params:xml:ns:metalink"
+from d3a_fsspec import client, metalink
 
 
 class D3AFileSystem(AbstractFileSystem):
@@ -30,35 +26,15 @@ class D3AFileSystem(AbstractFileSystem):
         os.makedirs(self.cache_dir, exist_ok=True)
 
     @classmethod
-    def get_directories_from_url(cls, dataset_url):
-        content = client.get_metalink_file_content(dataset_url)
-        root_xml = ET.fromstring(content)
-        ns = {"ml": METALINK_NAMESPACE}
-
-        if root_xml.tag != f"{{{METALINK_NAMESPACE}}}metalink":
-            raise ValueError("Not a Metalink file")
-
-        entries = {}
-        # get all URLs from doc
-        file_entries = root_xml.findall("ml:file", namespaces=ns)
-        if not file_entries:
-            raise ValueError("No <file> entries found in Metalink file")
-        for elem in file_entries:
-            entries[elem.attrib["name"]] = [
-                url.text for url in elem.findall("ml:url", namespaces=ns)
-            ]
+    def get_directories_from_url(cls, url):
+        content = client.get_metalink_file_content(url)
+        document = metalink.parse_metalink_document(content)
 
         # now set up hierarchical dict representing the directory structures
         # with filenames after split paths and corresponding URLs to access them
         root_dir = cls.new_dir()
-        for file in entries.keys():
-            if (
-                file.startswith(("/", "./", "../"))
-                or file.endswith("/..")
-                or "/../" in file
-            ):
-                raise ValueError(f"Illegal file path '{file}'")
-            parts = file.strip("/").split("/")
+        for file in document.files:
+            parts = file.name.strip("/").split("/")
             current_dir = root_dir
             for i, item in enumerate(parts):
                 is_dir = i < len(parts) - 1
@@ -67,7 +43,7 @@ class D3AFileSystem(AbstractFileSystem):
                         cls.create_dir(current_dir, item)
                     current_dir = cls.change_dir(current_dir, item)
                 else:
-                    cls.create_file(current_dir, item, entries[file][0])
+                    cls.create_file(current_dir, item, file.urls[0])
 
         return root_dir
 
