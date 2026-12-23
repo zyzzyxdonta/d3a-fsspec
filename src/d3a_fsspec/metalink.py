@@ -27,7 +27,15 @@ def _validate_file_path(path):
 
     See: RFC 5854 §4.1.2.1.
     """
-    if path.startswith(("/", "./", "../")) or path.endswith("/..") or "/../" in path:
+    if (
+        path.startswith(("/", "./", "../"))
+        or path.endswith(("/", "/.."))
+        or "//" in path
+        or "/./" in path
+        or "/../" in path
+        or path in [".", ".."]
+        or not path
+    ):
         raise ValueError(f"Illegal file path '{path}'")
 
 
