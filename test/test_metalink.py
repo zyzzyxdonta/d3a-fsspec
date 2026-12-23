@@ -35,6 +35,15 @@ class TestMetalinkParsing(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, message):
             metalink.parse_metalink_document(xml)
 
+    def test_no_url_entries_raises(self):
+        xml = """<?xml version="1.0" encoding="utf-8"?>
+        <metalink xmlns="urn:ietf:params:xml:ns:metalink">
+          <file name="data/file.txt"></file>
+        </metalink>"""
+        message = r"No <url> entries found in <file>"
+        with self.assertRaisesRegex(ValueError, message):
+            metalink.parse_metalink_document(xml)
+
     def test_illegal_file_path_raises(self):
         for path in (
             "",

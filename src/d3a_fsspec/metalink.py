@@ -49,7 +49,11 @@ def parse_metalink_document(xml_content):
     for elem in file_entries:
         name = elem.attrib["name"]
         _validate_file_path(name)
-        urls = [url.text for url in elem.findall("ml:url", namespaces=ns)]
+        url_entries = elem.findall("ml:url", namespaces=ns)
+        if not url_entries:
+            # TODO: ``ml:metaurl`` is allowed instead of ``ml:url``. Unlikely in D3A.
+            raise ValueError("No <url> entries found in <file>")
+        urls = [url.text for url in url_entries]
         files.append(MetalinkFile(name=name, urls=urls))
 
     return MetalinkDocument(files=files)
