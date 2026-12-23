@@ -48,3 +48,6 @@ Documentation = "https://github.com/PaNOSC-node/d3a-fsspec"
 Repository = "https://github.com/PaNOSC-node/d3a-fsspec.git"
 "Bug Tracker" = "https://github.com/PaNOSC-node/d3a-fsspec/issues"
 #Changelog = "https://github.com/PaNOSC-node/d3a-fsspec/blob/main/CHANGELOG.md"
+
+[tool.isort]
+profile = "black"

@@ -154,9 +154,10 @@ def doi_shell(fs):
                         args[1] if len(args) > 1 else os.path.basename(remote_path)
                     )
                     try:
-                        with fs.open(remote_path, "rb") as fsrc, open(
-                            local_path, "wb"
-                        ) as fdst:
+                        with (
+                            fs.open(remote_path, "rb") as fsrc,
+                            open(local_path, "wb") as fdst,
+                        ):
                             fdst.write(fsrc.read())
                         print(f"Downloaded {remote_path} → {local_path}")
                     except Exception as e:

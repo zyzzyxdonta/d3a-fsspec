@@ -32,7 +32,8 @@ class D3AFileSystem(AbstractFileSystem):
     @classmethod
     def get_directories_from_url(cls, dataset_url):
         # send request.
-        # TODO: is this good or do we need another step to prepare and possibly parameterize the URL?
+        # TODO: is this good or do we need another step to prepare and possibly
+        # parameterize the URL?
         response = requests.get(dataset_url, headers=CONTENT_NEGOTIATION_HEADERS)
 
         # check if returned document is a metalink doc
