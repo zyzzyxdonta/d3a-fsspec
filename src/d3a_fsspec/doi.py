@@ -7,9 +7,9 @@ from urllib.parse import urlparse
 import requests
 from fsspec import AbstractFileSystem
 
+from d3a_fsspec import client
+
 METALINK_NAMESPACE = "urn:ietf:params:xml:ns:metalink"
-METALINK_MIME_TYPE = "application/metalink4+xml"
-CONTENT_NEGOTIATION_HEADERS = {"Accept": METALINK_MIME_TYPE}
 
 
 class D3AFileSystem(AbstractFileSystem):
@@ -21,7 +21,7 @@ class D3AFileSystem(AbstractFileSystem):
         if not doi:
             raise ValueError("Please provide an identifier.")
 
-        url = self.resolve_identifier(doi)
+        url = client.resolve_identifier(doi)
         if url is None:
             raise ValueError("Must provide a valid and resolvable identifier.")
 
@@ -31,17 +31,8 @@ class D3AFileSystem(AbstractFileSystem):
 
     @classmethod
     def get_directories_from_url(cls, dataset_url):
-        # send request.
-        # TODO: is this good or do we need another step to prepare and possibly
-        # parameterize the URL?
-        response = requests.get(dataset_url, headers=CONTENT_NEGOTIATION_HEADERS)
-
-        # check if returned document is a metalink doc
-        if METALINK_MIME_TYPE not in response.headers.get("Content-Type", ""):
-            raise ValueError("No Metalink available")
-
-        # parse XML file and set up namespace
-        root_xml = ET.fromstring(response.text)
+        content = client.get_metalink_file_content(dataset_url)
+        root_xml = ET.fromstring(content)
         ns = {"ml": METALINK_NAMESPACE}
 
         if root_xml.tag != f"{{{METALINK_NAMESPACE}}}metalink":
@@ -79,25 +70,6 @@ class D3AFileSystem(AbstractFileSystem):
                     cls.create_file(current_dir, item, entries[file][0])
 
         return root_dir
-
-    @staticmethod
-    def resolve_identifier(identifier):
-        url = f"https://hdl.handle.net/{identifier}"
-        if identifier.startswith("10."):
-            url = f"https://doi.org/{identifier}"
-
-        # if identifier is already a URL, other options need not be checked
-        parsed_url = urlparse(identifier)
-        if all([parsed_url.scheme, parsed_url.netloc, parsed_url.path]):
-            url = identifier
-
-        resp = requests.head(
-            url, allow_redirects=True, headers=CONTENT_NEGOTIATION_HEADERS
-        )
-        if resp.ok:
-            return url
-
-        return None
 
     @staticmethod
     def create_file(dir, name, url):
