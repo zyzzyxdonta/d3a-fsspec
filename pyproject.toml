@@ -37,10 +37,10 @@ classifiers = [
 ]
 
 [project.scripts]
-d3a-cli = "d3a_fsspec.doi_cli:main"
+d3a-cli = "d3a_fsspec.cli:main"
 
 [project.entry-points."fsspec.specs"]
-doi = "d3a_fsspec.doi.D3AFileSystem"
+doi = "d3a_fsspec.filesystem.D3AFileSystem"
 
 [project.urls]
 Homepage = "https://github.com/PaNOSC-node/d3a-fsspec"
