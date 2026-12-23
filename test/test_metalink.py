@@ -58,3 +58,11 @@ class TestMetalinkParsing(unittest.TestCase):
             with self.subTest(path=path):
                 with self.assertRaisesRegex(ValueError, "Illegal file path"):
                     metalink.parse_metalink_document(xml)
+
+    def test_legal_file_path(self):
+        for path in ("...", "a", ".a", "..a", "a.", "a..", "ab", "a.b", "a..b"):
+            xml = f"""<metalink xmlns="urn:ietf:params:xml:ns:metalink">
+              <file name="{path}"><url>https://example.com/file.txt</url></file>
+            </metalink>"""
+            with self.subTest(path=path):
+                metalink.parse_metalink_document(xml)
