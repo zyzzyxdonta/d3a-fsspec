@@ -44,6 +44,17 @@ class TestMetalinkParsing(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, message):
             metalink.parse_metalink_document(xml)
 
+    def test_no_file_name_raises(self):
+        xml = """<?xml version="1.0" encoding="utf-8"?>
+        <metalink xmlns="urn:ietf:params:xml:ns:metalink">
+          <file>
+            <url>https://example.com/file.txt</url>
+          </file>
+        </metalink>"""
+        message = r"No name attribute on <file>"
+        with self.assertRaisesRegex(ValueError, message):
+            metalink.parse_metalink_document(xml)
+
     def test_illegal_file_path_raises(self):
         for path in (
             "",

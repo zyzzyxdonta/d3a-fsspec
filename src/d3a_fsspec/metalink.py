@@ -47,7 +47,9 @@ def parse_metalink_document(xml_content):
 
     files = []
     for elem in file_entries:
-        name = elem.attrib["name"]
+        name = elem.attrib.get("name")
+        if name is None:
+            raise ValueError("No name attribute on <file>")
         _validate_file_path(name)
         url_entries = elem.findall("ml:url", namespaces=ns)
         if not url_entries:
