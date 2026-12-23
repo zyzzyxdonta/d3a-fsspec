@@ -38,7 +38,6 @@ def get_metalink_file_content(url):
 
 def get_file_size(url):
     resp = requests.head(url, allow_redirects=True)
-    resp.raise_for_status()
     return int(resp.headers.get("Content-Length", 0))
 
 
