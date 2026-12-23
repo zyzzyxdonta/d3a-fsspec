@@ -40,14 +40,17 @@ class TestMetalinkParsing(unittest.TestCase):
             "",
             ".",
             "..",
-            "/abs",
-            "rel/",
-            "./rel",
-            "../parent",
+            "/",
+            "//",
+            "/a",
+            "./a",
+            "../a",
+            "a/",
+            "a/.",
+            "a/..",
             "a//b",
             "a/./b",
             "a/../b",
-            "a/..",
         ):
             xml = f"""<metalink xmlns="urn:ietf:params:xml:ns:metalink">
               <file name="{path}"><url>https://example.com/file.txt</url></file>

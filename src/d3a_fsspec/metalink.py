@@ -27,16 +27,10 @@ def _validate_file_path(path):
 
     See: RFC 5854 §4.1.2.1.
     """
-    if (
-        path.startswith(("/", "./", "../"))
-        or path.endswith(("/", "/.."))
-        or "//" in path
-        or "/./" in path
-        or "/../" in path
-        or path in [".", ".."]
-        or not path
-    ):
-        raise ValueError(f"Illegal file path '{path}'")
+    segments = path.split("/")
+    for forbidden_segment in ["", ".", ".."]:
+        if forbidden_segment in segments:
+            raise ValueError(f"Illegal file path '{path}'")
 
 
 def parse_metalink_document(xml_content):
