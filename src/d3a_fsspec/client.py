@@ -34,3 +34,17 @@ def get_metalink_file_content(url):
         raise ValueError("No Metalink available")
 
     return response.text
+
+
+def get_file_size(url):
+    resp = requests.head(url, allow_redirects=True)
+    resp.raise_for_status()
+    return int(resp.headers.get("Content-Length", 0))
+
+
+def download_file(url, destination):
+    resp = requests.get(url)
+    resp.raise_for_status()
+    with open(destination, "wb") as f:
+        for chunk in resp.iter_content(chunk_size=8192):
+            f.write(chunk)

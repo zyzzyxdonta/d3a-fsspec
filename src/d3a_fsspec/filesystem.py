@@ -2,7 +2,6 @@ import hashlib
 import os
 import tempfile
 
-import requests
 from fsspec import AbstractFileSystem
 
 from d3a_fsspec import client, metalink
@@ -84,8 +83,7 @@ class D3AFileSystem(AbstractFileSystem):
         if isinstance(node, dict):
             return {"name": path, "type": "directory", "size": 0}
         else:
-            resp = requests.head(node, allow_redirects=True)
-            size = int(resp.headers.get("Content-Length", 0))
+            size = client.get_file_size(node)
             return {"name": path, "type": "file", "size": size}
 
     def _cache_path(self, url):
@@ -118,11 +116,7 @@ class D3AFileSystem(AbstractFileSystem):
         cache_file = self._cache_path(node)
         if not os.path.exists(cache_file):
             # Download and cache
-            resp = requests.get(node, stream=True)
-            resp.raise_for_status()
-            with open(cache_file, "wb") as f:
-                for chunk in resp.iter_content(chunk_size=8192):
-                    f.write(chunk)
+            client.download_file(node, cache_file)
         return open(cache_file, mode)
 
     def clear_cache(self):
